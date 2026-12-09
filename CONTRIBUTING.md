@@ -102,7 +102,7 @@ gh repo create seeds-alumni/seeds-alumni-<名前> --private --template seeds-alu
 
 ## 8. CI の共通ルール
 
-各リポジトリの `.github/workflows/rules.yml`（[`workflow-templates/rules.yml`](workflow-templates/rules.yml) の写し）が、このリポジトリの [`.github/workflows/rules.yml`](.github/workflows/rules.yml) を呼び、PR で次を確認します。
+各リポジトリの `.github/workflows/rules.yml`（[`workflow-templates/rules.yml`](workflow-templates/rules.yml) の写し）が、このリポジトリの [`.github/workflows/rules.yml`](.github/workflows/rules.yml) を呼び、PR で次を確認します。2 つの確認は 1 つのジョブ「共通ルール」の中で順に行い、1 つ目が失敗しても 2 つ目まで行います（GitHub Actions はジョブごとに 1 分単位で切り上げて数えるので、ジョブを分けない）。
 
 | 確認 | 内容 |
 |---|---|

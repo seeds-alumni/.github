@@ -20,14 +20,16 @@ permissions:
   contents: read
   pull-requests: read
 
+# 確認は 1 つのジョブにまとめる（GitHub Actions はジョブごとに 1 分単位で切り上げて数えるため。2026-12-10）。
+# 1 つ目の確認が失敗しても 2 つ目は動かす（!cancelled()）
 jobs:
-  commits:
-    name: PR のタイトルとコミットメッセージ
-    if: github.event_name == 'pull_request'
+  rules:
+    name: 共通ルール
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Conventional Commits の形式か確認する
+      - name: PR のタイトルとコミットメッセージ（Conventional Commits の形式か）
+        if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ github.event.pull_request.title }}
@@ -64,18 +66,15 @@ jobs:
             exit 1
           fi
           echo "PR のタイトルとコミットメッセージは Conventional Commits の形式です"
-
-  claude-md:
-    name: CLAUDE.md の共通ブロック
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
       - uses: actions/checkout@v7
+        if: ${{ !cancelled() }}
       - uses: actions/checkout@v7
+        if: ${{ !cancelled() }}
         with:
           repository: seeds-alumni/.github
           ref: ${{ inputs.common_ref }}
           path: .seeds-alumni-common
           persist-credentials: false
-      - name: 共通ブロックが正本と同じか確認する
+      - name: CLAUDE.md の共通ブロック（正本と同じか）
+        if: ${{ !cancelled() }}
         run: node .seeds-alumni-common/scripts/claude-common.mjs check CLAUDE.md
