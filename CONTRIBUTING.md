@@ -75,7 +75,9 @@ docs: コミットメッセージの決まりを追加
 - Worker・Pages の secret は、Bitwarden に入れてから `bws-seeds push` で反映します。`wrangler secret put` や Cloudflare の画面で直接入れません（Bitwarden を使えないときだけ。入れたら後で Bitwarden にも入れます）
 - secret を増やす・やめる・名前を変えるときは、先に台帳（seeds-alumni-idaas の `scripts/bitwarden/manifest.tsv`）を直します
 - dev と本番は別のプロジェクト（`dev`・`prod`）に置き、値も分けます
-- GitHub の Actions でしか使わないもの（Cloudflare の API トークンなど）は GitHub の Secret が正で、Bitwarden には置きません。失ったら・漏れたら作り直します
+- Worker のデプロイ（GitHub Actions）は、デプロイのたびに Bitwarden から取り出して反映します。その step は手で書かず、`bws-seeds ci <反映先> --write .github/workflows/deploy-env.yml` で台帳から作ります。台帳を変えたら実行し直します
+- デプロイに使う Cloudflare の API トークンは、全システムで共通の `seeds-deploy`（Bitwarden の `SHARED_CLOUDFLARE_DEPLOY_TOKEN`）です。リポジトリごとに作らず、GitHub の Secret にも置きません。作る・作り直すのは `bws-seeds cf-token`（2026-12-10 から）
+- GitHub の Actions でしか使わず、Environment を通らないもの（D1 のバックアップ・環境の状況のページ・SEEDS-DESK の配布のトークンなど）は GitHub の Secret が正で、Bitwarden には置きません。失ったら・漏れたら作り直します
 - GitHub に置く Bitwarden のトークンは読み取りだけで、Environment（`dev`・`production`）ごとに置きます。書き込めるトークンは GitHub に置きません
 - 値は、リポジトリ・Issue・PR・ログ・チャットに書きません。扱うのは名前だけです
 
@@ -93,7 +95,7 @@ gh repo create seeds-alumni/seeds-alumni-<名前> --private --template seeds-alu
 2. **CLAUDE.md**：[`docs/ai.md`](docs/ai.md) 2 章の形で作り、共通ブロックを `scripts/claude-common.mjs sync` で入れます。「このリポジトリの決まり」に既定のブランチと、secret の接頭辞・「secret の値の正本は Bitwarden」を書きます
 3. **CI**：[`workflow-templates/rules.yml`](workflow-templates/rules.yml) を `.github/workflows/rules.yml` に写し、確認のコマンド（型・テスト・見た目のルール）の workflow を置きます。Dependabot は `commit-message` を設定し、共通 UI を除外します（4 章）
 4. **secret**：6 章のとおり、台帳に行を足して `bws-seeds fill` → `push` で入れます（seeds-alumni-idaas の `docs/bitwarden.md` の「新しいシステムを足すとき」）。Logto のアプリ・M2M も `bws-seeds fill` で作ります
-5. **GitHub の設定**：既定のブランチ、Environment `dev`・`production`（`seeds-gh-env`）、デプロイを有効にする Variable
+5. **GitHub の設定**：既定のブランチ、Environment `dev`・`production` と Bitwarden の読み取りのトークン（`seeds-gh-env`）、Secret `CLOUDFLARE_ACCOUNT_ID`、デプロイを有効にする Variable。デプロイの workflow に `bws-seeds ci --write` で取り出しと反映の step を入れます
 6. **SEEDS-ID**：ログインに使うなら連携アプリ（`services`）と「利用するアプリ」を登録します
 7. **環境の状況のページ**：seeds-alumni-status の `config/systems.json` に足します
 8. **画面**：共通 UI（[`docs/catalog.md`](https://github.com/seeds-alumni/seeds-alumni-ui/blob/main/docs/catalog.md)・[`docs/writing.md`](https://github.com/seeds-alumni/seeds-alumni-ui/blob/main/docs/writing.md)）で組みます
