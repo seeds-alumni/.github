@@ -4,7 +4,7 @@
 
 | ファイル | 中身 |
 |---|---|
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | 開発の決まり（ブランチ・コミット・PR・依存の更新・画面・CI の共通ルール） |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | 開発の決まり（ブランチ・コミット・PR・依存の更新・画面・秘密の情報・新しいシステムの立て方・CI の共通ルール） |
 | [`docs/ai.md`](docs/ai.md) | AI（Claude Code など）と作業するときの決まりと、CLAUDE.md の書き方 |
 | [`claude/common.md`](claude/common.md) | 各リポジトリの CLAUDE.md に写す共通ブロック（正本） |
 | [`scripts/claude-common.mjs`](scripts/claude-common.mjs) | 共通ブロックの確認（`check`）と更新（`sync`） |
