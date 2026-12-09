@@ -16,6 +16,7 @@
 | seeds-alumni-homepage | ホームページ | develop | develop → main（main から本番の Pages） |
 | seeds-alumni-ui | 共通 UI | main | main へのマージで CDN（`/v1/`）。React の部品はタグ（`vX.Y.Z`） |
 | seeds-alumni-totp-site | SEEDS-TOTP | main | main へのマージで本番・dev |
+| seeds-alumni-template | 新しいシステムのテンプレート（7 章） | main | デプロイしない |
 
 - 作業は作業ブランチ（`feat/…`・`fix/…`・`docs/…`・`chore/…` など）で行い、既定のブランチへ PR を出します。既定のブランチと main に直接 push しません
 - develop → main の反映も PR で行います（タイトルの例：`chore: develop を main に反映`）
@@ -80,7 +81,13 @@ docs: コミットメッセージの決まりを追加
 
 ## 7. 新しいシステム（リポジトリ）を立てるとき
 
-テンプレートのリポジトリはまだありません。既存のリポジトリ（Worker なら seeds-alumni-event-manager など）を手本にして、次をそろえます。
+Cloudflare Workers のシステムは、テンプレートのリポジトリ **seeds-alumni-template**（非公開）から作ります。手順はその `docs/setup.md` にあり、下の 1〜8 をその順に行います。Workers でないもの（Pages・デスクトップのアプリなど）は、近い既存のリポジトリを手本にして、同じ 1〜8 をそろえます。
+
+```bash
+gh repo create seeds-alumni/seeds-alumni-<名前> --private --template seeds-alumni/seeds-alumni-template --clone
+```
+
+決まりや作り（共通 UI の版・CI・共通ブロックなど）を変えたら、テンプレートも直します。
 
 1. **全体の構成に登録する**：seeds-alumni-idaas の `docs/architecture.md`（ドメイン・Logto のアプリ・Cron の数・Member API の `apps`・D1 と R2）。この `CONTRIBUTING.md` の 1 章の表にも足します
 2. **CLAUDE.md**：[`docs/ai.md`](docs/ai.md) 2 章の形で作り、共通ブロックを `scripts/claude-common.mjs sync` で入れます。「このリポジトリの決まり」に既定のブランチと、secret の接頭辞・「secret の値の正本は Bitwarden」を書きます
