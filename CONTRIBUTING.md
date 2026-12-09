@@ -8,7 +8,7 @@
 
 | リポジトリ | 中身 | 既定のブランチ（PR の向き先） | 本番に出るまで |
 |---|---|---|---|
-| seeds-alumni-idaas | SEEDS-ID | develop | develop → main（main へのマージで本番。承認つき） |
+| seeds-alumni-idaas | SEEDS-ID | develop | develop → main（develop へのマージで dev、main へのマージで本番。Cloudflare の Workers Builds がデプロイする） |
 | seeds-alumni-event-manager | イベント受付・管理システム | develop | 同上 |
 | seeds-alumni-accounting | 会計システム | develop | 同上 |
 | seeds-alumni-notes | SEEDS-NOTE | develop | 同上 |
@@ -75,10 +75,10 @@ docs: コミットメッセージの決まりを追加
 - Worker・Pages の secret は、Bitwarden に入れてから `bws-seeds push` で反映します。`wrangler secret put` や Cloudflare の画面で直接入れません（Bitwarden を使えないときだけ。入れたら後で Bitwarden にも入れます）
 - secret を増やす・やめる・名前を変えるときは、先に台帳（seeds-alumni-idaas の `scripts/bitwarden/manifest.tsv`）を直します
 - dev と本番は別のプロジェクト（`dev`・`prod`）に置き、値も分けます
-- Worker のデプロイ（GitHub Actions）は、デプロイのたびに Bitwarden から取り出して反映します。その step は手で書かず、`bws-seeds ci <反映先> --write .github/workflows/deploy-env.yml` で台帳から作ります。台帳を変えたら実行し直します
-- デプロイに使う Cloudflare の API トークンは、全システムで共通の `seeds-deploy`（Bitwarden の `SHARED_CLOUDFLARE_DEPLOY_TOKEN`）です。リポジトリごとに作らず、GitHub の Secret にも置きません。作る・作り直すのは `bws-seeds cf-token`（2026-12-10 から）
-- GitHub の Actions でしか使わず、Environment を通らないもの（D1 のバックアップ・環境の状況のページ・SEEDS-DESK の配布のトークンなど）は GitHub の Secret が正で、Bitwarden には置きません。失ったら・漏れたら作り直します
-- GitHub に置く Bitwarden のトークンは読み取りだけで、Environment（`dev`・`production`）ごとに置きます。書き込めるトークンは GitHub に置きません
+- Worker のデプロイ（Cloudflare の Workers Builds。2026-12-10 から）は secret を反映しません。値を変えたら、Bitwarden に入れてから `bws-seeds push` で反映します
+- GitHub Actions で使う Cloudflare のトークンは Bitwarden から取り出します。GitHub の Secret `CLOUDFLARE_API_TOKEN` は置きません
+- GitHub の Actions でしか使わず、Bitwarden を読まないもの（D1 のバックアップのトークン・GitHub App の秘密鍵など）は GitHub の Secret が正で、Bitwarden には置きません。失ったら・漏れたら作り直します
+- GitHub Actions で Bitwarden を読むリポジトリ（SEEDS-DESK・環境の状況のページ）は、読み取りだけのトークンを Environment（`dev`・`production`）ごとに置きます。書き込めるトークンは GitHub に置きません
 - 値は、リポジトリ・Issue・PR・ログ・チャットに書きません。扱うのは名前だけです
 
 ## 7. 新しいシステム（リポジトリ）を立てるとき
@@ -95,18 +95,18 @@ gh repo create seeds-alumni/seeds-alumni-<名前> --private --template seeds-alu
 2. **CLAUDE.md**：[`docs/ai.md`](docs/ai.md) 2 章の形で作り、共通ブロックを `scripts/claude-common.mjs sync` で入れます。「このリポジトリの決まり」に既定のブランチと、secret の接頭辞・「secret の値の正本は Bitwarden」を書きます
 3. **CI**：[`workflow-templates/rules.yml`](workflow-templates/rules.yml) を `.github/workflows/rules.yml` に写し、確認のコマンド（型・テスト・見た目のルール）の workflow を置きます。Dependabot は `commit-message` を設定し、共通 UI を除外します（4 章）
 4. **secret**：6 章のとおり、台帳に行を足して `bws-seeds fill` → `push` で入れます（seeds-alumni-idaas の `docs/bitwarden.md` の「新しいシステムを足すとき」）。Logto のアプリ・M2M も `bws-seeds fill` で作ります
-5. **GitHub の設定**：既定のブランチ、Environment `dev`・`production` と Bitwarden の読み取りのトークン（`seeds-gh-env`）、Secret `CLOUDFLARE_ACCOUNT_ID`、デプロイを有効にする Variable。デプロイの workflow に `bws-seeds ci --write` で取り出しと反映の step を入れます
+5. **GitHub と Cloudflare の設定**：既定のブランチを設定します。Worker のデプロイは Cloudflare の Workers Builds で、develop を dev の Worker、main を本番の Worker に連携します（手順はテンプレートの `docs/setup.md`）。GitHub Actions は PR の確認だけに使い、デプロイの workflow・Environment・Variable は作りません
 6. **SEEDS-ID**：ログインに使うなら連携アプリ（`services`）と「利用するアプリ」を登録します
 7. **環境の状況のページ**：seeds-alumni-status の `config/systems.json` に足します
 8. **画面**：共通 UI（[`docs/catalog.md`](https://github.com/seeds-alumni/seeds-alumni-ui/blob/main/docs/catalog.md)・[`docs/writing.md`](https://github.com/seeds-alumni/seeds-alumni-ui/blob/main/docs/writing.md)）で組みます
 
 ## 8. CI の共通ルール
 
-各リポジトリの `.github/workflows/rules.yml`（[`workflow-templates/rules.yml`](workflow-templates/rules.yml) の写し）が、このリポジトリの [`.github/workflows/rules.yml`](.github/workflows/rules.yml) を呼び、PR で次を確認します。2 つの確認は 1 つのジョブ「共通ルール」の中で順に行い、1 つ目が失敗しても 2 つ目まで行います（GitHub Actions はジョブごとに 1 分単位で切り上げて数えるので、ジョブを分けない）。
+各リポジトリの `.github/workflows/rules.yml`（[`workflow-templates/rules.yml`](workflow-templates/rules.yml) の写し）が、このリポジトリの [`.github/workflows/rules.yml`](.github/workflows/rules.yml) を呼び、PR で次を確認します。PR のチェックの名前は「共通ルール」の 1 つだけです。その中の 2 つの step を順に行い、1 つ目が失敗しても 2 つ目まで行います（GitHub Actions はジョブごとに 1 分単位で切り上げて数えるので、ジョブを分けない）。
 
-| 確認 | 内容 |
+| step | 内容 |
 |---|---|
-| PR のタイトルとコミットメッセージ | Conventional Commits の形式か（`Merge …` と GitHub の取り消しのコミットは除く。develop → main の PR はタイトルだけ） |
-| CLAUDE.md の共通ブロック | [`claude/common.md`](claude/common.md) と同じか（[`docs/ai.md`](docs/ai.md)） |
+| 1. PR のタイトルとコミットメッセージ | Conventional Commits の形式か（`Merge …` と GitHub の取り消しのコミットは除く。develop → main の PR はタイトルだけ） |
+| 2. CLAUDE.md の共通ブロック | [`claude/common.md`](claude/common.md) と同じか（[`docs/ai.md`](docs/ai.md)） |
 
 共通の確認を変更するときは、このリポジトリの PR で行います。main にマージした時点で、全リポジトリの次の PR から適用されます。
