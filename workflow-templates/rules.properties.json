@@ -1,0 +1,6 @@
+{
+  "name": "共通ルール（seeds-alumni）",
+  "description": "PR のタイトル・コミットメッセージ（Conventional Commits）と、CLAUDE.md の共通ブロックを確認する",
+  "iconName": "octicon checklist",
+  "categories": ["Automation"]
+}

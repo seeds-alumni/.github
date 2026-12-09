@@ -1,0 +1,15 @@
+name: 共通ルール
+
+# seeds-alumni/.github の共通の確認（PR のタイトル・コミットメッセージ・CLAUDE.md の共通ブロック）。
+# 中身は seeds-alumni/.github の .github/workflows/rules.yml。このファイルは各リポジトリで同じ内容にする
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  rules:
+    uses: seeds-alumni/.github/.github/workflows/rules.yml@main
