@@ -12,6 +12,8 @@
 - Migration は追加だけ（既存のファイルを書き換えない）
 - PR を出す前に、このリポジトリの確認のコマンド（下の「コマンド」）を通す。失敗したまま出さない。通らなかったもの・確認しなかったものは、そう書く
 - 秘密の情報（API キー・トークン・`.env`）と会員の個人情報（氏名・メールアドレス・会員番号など）を、コミット・PR・Issue・ログに書かない
+- **secret の値の正本は Bitwarden Secrets Manager**。Bitwarden に入れてから `bws-seeds push` で反映し、`wrangler secret put` で直接入れない。secret を増やす・やめるときは先に台帳を直す（`CONTRIBUTING.md` 6 章、seeds-alumni-idaas の `docs/bitwarden.md`）
+- 新しいシステム（リポジトリ）を立てるときは `CONTRIBUTING.md` 7 章のとおりにそろえる
 - 全体の構成（システム・ドメイン・Logto のアプリ・ポート・Cron の数・Member API の `apps`）の正は seeds-alumni-idaas の `docs/architecture.md`。複数のシステムにまたがる値を変更したら、そこも更新する
 - この CLAUDE.md には「いま守ること」と入口だけを書く。決めた経緯は `docs/implementation.md` など、進み具合は Issue・README に置く
 <!-- seeds-alumni-common:end -->
