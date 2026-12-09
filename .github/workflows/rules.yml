@@ -1,0 +1,81 @@
+name: 共通ルール
+
+# seeds-alumni のすべてのリポジトリで共通の確認（CONTRIBUTING.md の「CI の共通ルール」）
+# - PR のタイトルと、PR の中のコミットメッセージが Conventional Commits の形式か
+# - CLAUDE.md の共通ブロックが claude/common.md と同じか
+#
+# 各リポジトリは .github/workflows/rules.yml から呼ぶ（このリポジトリの workflow-templates/rules.yml を写す）：
+#   on: pull_request（types: opened, edited, synchronize, reopened）
+#   permissions: contents: read / pull-requests: read
+#   jobs: rules: uses: seeds-alumni/.github/.github/workflows/rules.yml@main
+on:
+  workflow_call:
+    inputs:
+      common_ref:
+        description: 正本（seeds-alumni/.github）のどの版と比べるか。既定は main（このリポジトリ自身の PR では PR の版）
+        type: string
+        default: main
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  commits:
+    name: PR のタイトルとコミットメッセージ
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conventional Commits の形式か確認する
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ github.event.pull_request.title }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          re='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: .+'
+          ng=0
+          if ! printf '%s\n' "$TITLE" | grep -Eq "$re"; then
+            echo "NG（PR のタイトル）：$TITLE"
+            ng=1
+          fi
+          # develop → main の反映の PR は、develop に取り込み済みのコミットを確認しない（タイトルだけ）
+          if [ "$HEAD_REF" != develop ]; then
+            page=1
+            while :; do
+              subjects=$(gh api "repos/$REPO/pulls/$PR_NUMBER/commits?per_page=100&page=$page" --jq '.[].commit.message | split("\n")[0]')
+              [ -z "$subjects" ] && break
+              while IFS= read -r s; do
+                case "$s" in
+                  'Merge '*|'Revert "'*) continue ;; # Git・GitHub が作るマージと取り消しのコミット
+                esac
+                if ! printf '%s\n' "$s" | grep -Eq "$re"; then
+                  echo "NG（コミット）：$s"
+                  ng=1
+                fi
+              done <<< "$subjects"
+              page=$((page + 1))
+            done
+          fi
+          if [ "$ng" -ne 0 ]; then
+            echo "::error::Conventional Commits の形式（例：fix: 受講記録の期を会員番号の期にする）ではないものがあります。上の NG を修正してください（PR のタイトルは編集、コミットは git commit --amend か git rebase で修正）"
+            exit 1
+          fi
+          echo "PR のタイトルとコミットメッセージは Conventional Commits の形式です"
+
+  claude-md:
+    name: CLAUDE.md の共通ブロック
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: seeds-alumni/.github
+          ref: ${{ inputs.common_ref }}
+          path: .seeds-alumni-common
+          persist-credentials: false
+      - name: 共通ブロックが正本と同じか確認する
+        run: node .seeds-alumni-common/scripts/claude-common.mjs check CLAUDE.md
