@@ -15,7 +15,7 @@
 | seeds-alumni-logto | Logto（IdP） | develop | develop → main（VPS が取り込む） |
 | seeds-alumni-homepage | ホームページ | develop | develop → main（main から本番の Pages） |
 | seeds-alumni-ui | 共通 UI | main | main へのマージで CDN（`/v1/`）。React の部品はタグ（`vX.Y.Z`） |
-| seeds-alumni-totp-site | SEEDS-TOTP | main | main へのマージで本番・dev |
+| seeds-alumni-totp-site | SEEDS-TOTP | develop | develop → main（develop から dev の Pages、main から本番の Pages） |
 | seeds-alumni-template | 新しいシステムのテンプレート（7 章） | main | デプロイしない |
 
 - 作業は作業ブランチ（`feat/…`・`fix/…`・`docs/…`・`chore/…` など）で行い、既定のブランチへ PR を出します。既定のブランチと main に直接 push しません
