@@ -1,0 +1,15 @@
+# GitHub Actions の更新 PR（月1回・1本にまとめる）。他のリポジトリと同じ
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    assignees: [massasnake] # 更新 PR の担当者にして、気づき漏れを防ぐ
+    directory: /
+    commit-message:
+      prefix: ci # コミットと PR のタイトルを「ci(deps): …」に（Conventional Commits。seeds-alumni/.github の CONTRIBUTING.md）
+      include: scope
+    schedule:
+      interval: monthly
+      timezone: Asia/Tokyo
+    groups:
+      actions:
+        patterns: ['*']
