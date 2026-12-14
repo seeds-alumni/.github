@@ -15,11 +15,12 @@
 | seeds-alumni-logto | Logto（IdP） | develop | develop → main（VPS が取り込む） |
 | seeds-alumni-homepage | ホームページ | develop | develop → main（main から本番の Pages） |
 | seeds-alumni-ui | 共通 UI | main | main へのマージで CDN（`/v1/`）。React の部品はタグ（`vX.Y.Z`） |
-| seeds-alumni-totp-site | SEEDS-TOTP | main | main へのマージで本番・dev |
+| seeds-alumni-totp-site | SEEDS-TOTP | develop | develop → main（develop から dev の Pages、main から本番の Pages） |
 | seeds-alumni-template | 新しいシステムのテンプレート（7 章） | main | デプロイしない |
 
 - 作業は作業ブランチ（`feat/…`・`fix/…`・`docs/…`・`chore/…` など）で行い、既定のブランチへ PR を出します。既定のブランチと main に直接 push しません
-- develop → main の反映も PR で行います（タイトルの例：`chore: develop を main に反映`）
+- develop → main の反映も PR で行います（タイトルの例：`chore: develop を main に反映`）。PR は develop から直接ではなく、develop の先頭から作った `release/YYYY-MM-DD` ブランチから出し、マージしたら release ブランチを消します。develop から直接出すと、Cloudflare の Bot が dev のデプロイの結果を PR にコメントし、PR を出した人に通知メールが届くためです（Workers Builds には止める設定がない）
+- Cloudflare は develop と main だけをビルドします（Pages のプレビュー・Workers のプレビューのビルドは使わない。PR の確認は GitHub Actions）
 
 ## 2. コミットメッセージと PR のタイトル（Conventional Commits）
 
@@ -106,7 +107,7 @@ gh repo create seeds-alumni/seeds-alumni-<名前> --private --template seeds-alu
 
 | step | 内容 |
 |---|---|
-| 1. PR のタイトルとコミットメッセージ | Conventional Commits の形式か（`Merge …` と GitHub の取り消しのコミットは除く。develop → main の PR はタイトルだけ） |
+| 1. PR のタイトルとコミットメッセージ | Conventional Commits の形式か（`Merge …` と GitHub の取り消しのコミットは除く。develop → main の PR（元のブランチが develop か `release/…`）はタイトルだけ） |
 | 2. CLAUDE.md の共通ブロック | [`claude/common.md`](claude/common.md) と同じか（[`docs/ai.md`](docs/ai.md)） |
 
 共通の確認を変更するときは、このリポジトリの PR で行います。main にマージした時点で、全リポジトリの次の PR から適用されます。
