@@ -43,9 +43,8 @@ jobs:
             echo "NG（PR のタイトル）：$TITLE"
             ng=1
           fi
-          # develop → main の反映の PR（develop か、develop の先頭から作った release/…）は、develop に取り込み済みのコミットを確認しない（タイトルだけ）
-          case "$HEAD_REF" in develop|release/*) release=1 ;; *) release=0 ;; esac
-          if [ "$release" = 0 ]; then
+          # develop → main の反映の PR は、develop に取り込み済みのコミットを確認しない（タイトルだけ）
+          if [ "$HEAD_REF" != develop ]; then
             page=1
             while :; do
               subjects=$(gh api "repos/$REPO/pulls/$PR_NUMBER/commits?per_page=100&page=$page" --jq '.[].commit.message | split("\n")[0]')
